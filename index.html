@@ -1562,6 +1562,91 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Player Levels and XP -->
+<section id="mv-player-levels" style="max-width:800px;margin:25px auto;padding:22px;border-radius:18px;background:#17172f;color:white;font-family:Arial,sans-serif;">
+  <h2>🏆 MoonVerse Player Levels</h2>
+  <p>Keep creating, keep exploring, and level up!</p>
+
+  <div style="padding:18px;background:#25254a;border-radius:14px;">
+    <h3 id="mv-level-number">Level 1</h3>
+    <p id="mv-xp-total">Total XP: 0</p>
+    <div style="height:16px;background:#45456b;border-radius:10px;overflow:hidden;">
+      <div id="mv-xp-bar" style="height:100%;width:0%;background:#ffd166;transition:width .3s;"></div>
+    </div>
+    <p id="mv-xp-progress">0 / 100 XP toward next level</p>
+  </div>
+
+  <h3>🎯 Earn Experience</h3>
+  <p>Try these activities to earn XP.</p>
+
+  <button type="button" onclick="mvAwardXP('create-world',25)" style="padding:12px;margin:4px;border:0;border-radius:9px;background:#a8dadc;color:#17172f;font-weight:bold;">
+    🎨 Create a World (+25 XP)
+  </button>
+
+  <button type="button" onclick="mvAwardXP('daily-challenge',50)" style="padding:12px;margin:4px;border:0;border-radius:9px;background:#ffd166;color:#17172f;font-weight:bold;">
+    🌙 Daily Challenge (+50 XP)
+  </button>
+
+  <p id="mv-xp-message" aria-live="polite">Your next adventure awaits!</p>
+</section>
+
+<script>
+(function () {
+  const xpKey = "moonverse-player-xp-v1";
+  const activityKey = "moonverse-xp-activities-v1";
+
+  function readXP() {
+    const value = Number(localStorage.getItem(xpKey) || 0);
+    return Number.isFinite(value) && value >= 0 ? value : 0;
+  }
+
+  function readActivities() {
+    try {
+      const value = JSON.parse(localStorage.getItem(activityKey) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function render() {
+    const xp = readXP();
+    const level = Math.floor(xp / 100) + 1;
+    const progress = xp % 100;
+
+    document.getElementById("mv-level-number").textContent =
+      "🏆 Level " + level;
+    document.getElementById("mv-xp-total").textContent =
+      "Total XP: " + xp;
+    document.getElementById("mv-xp-progress").textContent =
+      progress + " / 100 XP toward next level";
+    document.getElementById("mv-xp-bar").style.width =
+      progress + "%";
+  }
+
+  window.mvAwardXP = function (activity, amount) {
+    const activities = readActivities();
+
+    if (activities[activity]) {
+      document.getElementById("mv-xp-message").textContent =
+        "✅ You've already claimed XP for this activity!";
+      return;
+    }
+
+    localStorage.setItem(xpKey, String(readXP() + amount));
+    activities[activity] = true;
+    localStorage.setItem(activityKey, JSON.stringify(activities));
+
+    document.getElementById("mv-xp-message").textContent =
+      "🎉 You earned " + amount + " XP! Keep going!";
+    render();
+  };
+
+  window.mvPlayerLevelRender = render;
+  render();
+})();
+</script>
+
 </html>
 
 
