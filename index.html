@@ -1159,6 +1159,112 @@ document.addEventListener("DOMContentLoaded", mvAchievementRender);
 mvAchievementRender();
 </script>
 
+<script>
+(function() {
+  // Connect achievements to existing MoonVerse features.
+  if (window.mvAchievementsConnected) return;
+  window.mvAchievementsConnected = true;
+
+  // Award the first-win badge when a game is completed.
+  const originalStartGame = window.mvStartBuilderGame;
+
+  if (typeof originalStartGame === "function") {
+    window.mvStartBuilderGame = function() {
+      const area = document.getElementById("mv-builder-play-area");
+
+      if (area && window.MutationObserver) {
+        const observer = new MutationObserver(function() {
+          if (area.textContent.includes("Mission complete!")) {
+            observer.disconnect();
+            window.mvAchievementAward("first_win");
+          }
+        });
+
+        observer.observe(area, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+
+        setTimeout(function() {
+          observer.disconnect();
+        }, 600000);
+      }
+
+      return originalStartGame.apply(this, arguments);
+    };
+  }
+
+  // Award the design badge after a successful save.
+  const originalSaveDesign = window.mvVaultSave;
+
+  if (typeof originalSaveDesign === "function") {
+    window.mvVaultSave = function() {
+      originalSaveDesign.apply(this, arguments);
+
+      try {
+        const designs = JSON.parse(
+          localStorage.getItem("moonverse-design-vault-v1") || "[]"
+        );
+
+        if (Array.isArray(designs) && designs.length > 0) {
+          window.mvAchievementAward("first_design");
+        }
+      } catch (error) {
+        // Leave achievements unchanged if storage cannot be read.
+      }
+    };
+  }
+
+  // Award the profile badge after a successful profile save.
+  const originalSaveProfile = window.mvProfileSave;
+
+  if (typeof originalSaveProfile === "function") {
+    window.mvProfileSave = function() {
+      originalSaveProfile.apply(this, arguments);
+
+      try {
+        const profile = JSON.parse(
+          localStorage.getItem("moonverse-player-profile-v1") || "null"
+        );
+
+        if (profile && profile.name) {
+          window.mvAchievementAward("first_profile");
+        }
+      } catch (error) {
+        // Leave achievements unchanged if storage cannot be read.
+      }
+    };
+  }
+
+  // Award Rising Creator after the first three badges are earned.
+  const originalAward = window.mvAchievementAward;
+
+  if (typeof originalAward === "function") {
+    window.mvAchievementAward = function(id) {
+      originalAward(id);
+
+      const earned = JSON.parse(
+        localStorage.getItem("moonverse-achievements-v1") || "[]"
+      );
+
+      const basicBadges = ["first_win", "first_design", "first_profile"];
+      const allBasicEarned = basicBadges.every(function(badge) {
+        return earned.includes(badge);
+      });
+
+      if (allBasicEarned && !earned.includes("creator_five")) {
+        originalAward("creator_five");
+      }
+    };
+  }
+
+  if (typeof window.mvAchievementRender === "function") {
+    window.mvAchievementRender();
+  }
+})();
+</script>
+
 </html>
 
 
