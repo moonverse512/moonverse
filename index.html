@@ -1075,6 +1075,90 @@ document.addEventListener("DOMContentLoaded", mvProfileLoad);
 mvProfileLoad();
 </script>
 
+<section id="mv-achievements" style="max-width:900px;margin:24px auto;padding:24px;background:#17132f;color:white;border-radius:20px;font-family:Arial,sans-serif;">
+  <h2>🏆 MoonVerse Achievement Center</h2>
+  <p>Complete milestones and collect your creator badges!</p>
+
+  <div id="mv-achievement-summary" style="padding:14px;background:#292347;border-radius:12px;margin:16px 0;">
+    Loading achievements...
+  </div>
+
+  <div id="mv-achievement-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;"></div>
+
+  <p style="font-size:12px;opacity:.8;margin-top:18px;">Achievements are stored in this browser. Game wins are recorded when you complete the MoonVerse Game Builder mini-game.</p>
+</section>
+
+<script>
+function mvAchievementRead() {
+  try {
+    return JSON.parse(localStorage.getItem("moonverse-achievements-v1") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function mvAchievementAward(id) {
+  const validIds = ["first_win", "first_design", "first_profile", "creator_five"];
+  if (!validIds.includes(id)) return;
+
+  const earned = mvAchievementRead();
+  if (!earned.includes(id)) {
+    earned.push(id);
+    localStorage.setItem("moonverse-achievements-v1", JSON.stringify(earned));
+  }
+
+  mvAchievementRender();
+}
+
+function mvAchievementRender() {
+  const summary = document.getElementById("mv-achievement-summary");
+  const list = document.getElementById("mv-achievement-list");
+  if (!summary || !list) return;
+
+  const earned = mvAchievementRead();
+
+  const badges = [
+    { id: "first_win", icon: "⭐", title: "First Victory", desc: "Win your first Game Builder mini-game." },
+    { id: "first_design", icon: "🎨", title: "World Designer", desc: "Save your first custom design." },
+    { id: "first_profile", icon: "👤", title: "Meet the Creator", desc: "Save your player profile." },
+    { id: "creator_five", icon: "🚀", title: "Rising Creator", desc: "Earn your first three other badges." }
+  ];
+
+  summary.textContent = "🏆 Badges earned: " + earned.length + " / " + badges.length;
+  list.innerHTML = "";
+
+  badges.forEach(function(badge) {
+    const unlocked = earned.includes(badge.id);
+    const card = document.createElement("div");
+    card.style.cssText = "padding:16px;text-align:center;border-radius:12px;background:" + (unlocked ? "#3b3261" : "#292347") + ";border:2px solid " + (unlocked ? "#fbbf24" : "#4b4568") + ";";
+
+    const icon = document.createElement("div");
+    icon.textContent = unlocked ? badge.icon : "🔒";
+    icon.style.fontSize = "38px";
+
+    const title = document.createElement("h3");
+    title.textContent = badge.title;
+
+    const desc = document.createElement("p");
+    desc.textContent = badge.desc;
+    desc.style.fontSize = "13px";
+
+    const status = document.createElement("strong");
+    status.textContent = unlocked ? "UNLOCKED" : "LOCKED";
+    status.style.color = unlocked ? "#fbbf24" : "#c4b5fd";
+
+    card.appendChild(icon);
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(status);
+    list.appendChild(card);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", mvAchievementRender);
+mvAchievementRender();
+</script>
+
 </html>
 
 
