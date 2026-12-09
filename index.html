@@ -84,4 +84,42 @@
     }
   </script>
 </body>
+  
+<section id="moon-catch" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;text-align:center;font-family:Arial,sans-serif;">
+  <h2>🌙 Moon Catch</h2>
+  <p>Tap the stars to collect points!</p>
+  <p>Score: <strong id="moon-score">0</strong></p>
+  <button id="moon-star" type="button" style="font-size:48px;background:#a994ff;border:0;border-radius:16px;padding:18px;cursor:pointer;touch-action:manipulation;">⭐</button>
+  <p id="moon-message" aria-live="polite">Ready? Tap the star!</p>
+  <button id="moon-reset" type="button" style="padding:10px 18px;border:0;border-radius:8px;cursor:pointer;">Start Again</button>
+</section>
+
+<script>
+(function () {
+  const star = document.getElementById("moon-star");
+  const scoreText = document.getElementById("moon-score");
+  const message = document.getElementById("moon-message");
+  const reset = document.getElementById("moon-reset");
+  if (!star || !scoreText || !message || !reset) return;
+
+  let score = 0;
+
+  star.addEventListener("click", function () {
+    score += 1;
+    scoreText.textContent = score;
+    message.textContent = "Great catching! " + score + " star" + (score === 1 ? "!" : "s!");
+    star.textContent = score % 5 === 0 ? "🌟" : "⭐";
+  });
+
+  reset.addEventListener("click", function () {
+    score = 0;
+    scoreText.textContent = "0";
+    star.textContent = "⭐";
+    message.textContent = "Ready? Tap the star!";
+  });
+})();
+</script>
+</body>
+</html>
+
 </html>
