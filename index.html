@@ -1786,6 +1786,49 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Daily XP Connection Diagnostic -->
+<section id="mv-daily-xp-diagnostic" style="max-width:800px;margin:20px auto;padding:20px;background:#17172f;color:white;border-radius:16px;font-family:Arial,sans-serif;">
+  <h3>🔎 Daily XP Connection Check</h3>
+  <button type="button" onclick="mvCheckDailyXPConnection()" style="padding:12px 16px;border:0;border-radius:9px;background:#a8dadc;color:#17172f;font-weight:bold;">
+    Check Connection
+  </button>
+  <pre id="mv-daily-xp-diagnostic-result" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+</section>
+
+<script>
+window.mvCheckDailyXPConnection = function () {
+  const lines = [];
+
+  lines.push(
+    "XP function available: " +
+    (typeof window.mvAwardXP === "function" ? "YES" : "NO")
+  );
+
+  lines.push(
+    "Daily Challenge function available: " +
+    (typeof window.mvDailyChallengeCheck === "function" ? "YES" : "NO")
+  );
+
+  lines.push(
+    "Daily XP connection installed: " +
+    (window.mvDailyXPConnected === true ? "YES" : "NO")
+  );
+
+  lines.push(
+    "Saved challenge record: " +
+    (localStorage.getItem("moonverse-daily-challenge-v1") || "Not found")
+  );
+
+  lines.push(
+    "Current XP total: " +
+    (localStorage.getItem("moonverse-player-xp-v1") || "0")
+  );
+
+  document.getElementById("mv-daily-xp-diagnostic-result").textContent =
+    lines.join("\n");
+};
+</script>
+
 </html>
 
 
