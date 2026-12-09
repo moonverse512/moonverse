@@ -1484,6 +1484,84 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse My Collection -->
+<section id="mv-my-collection" style="max-width:800px;margin:25px auto;padding:22px;border-radius:18px;background:#17172f;color:white;font-family:Arial,sans-serif;">
+  <h2>🎒 My MoonVerse Collection</h2>
+  <p>Your unlocked treasures, all in one place!</p>
+  <h3 id="mv-collection-count">Rewards collected: 0</h3>
+  <div id="mv-collection-items" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;"></div>
+  <p id="mv-collection-empty">Unlock your first reward in the Rewards Shop to start your collection!</p>
+  <button type="button" onclick="mvLaunchOpen('mv-rewards-shop')" style="padding:12px 18px;border:0;border-radius:10px;background:#ffd166;color:#17172f;font-weight:bold;cursor:pointer;">
+    Visit Rewards Shop
+  </button>
+</section>
+
+<script>
+(function () {
+  const rewardsKey = "moonverse-unlocked-rewards-v1";
+
+  const rewards = [
+    {id:"star-hat", name:"Star Hat", icon:"🌟", description:"A shiny hat for your character."},
+    {id:"moon-pet", name:"Moon Pet", icon:"🐰", description:"A cute companion for your adventures."},
+    {id:"rainbow-world", name:"Rainbow World", icon:"🌈", description:"A colorful world-building reward."}
+  ];
+
+  window.mvCollectionRender = function () {
+    let unlocked = [];
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(rewardsKey) || "[]");
+      if (Array.isArray(saved)) unlocked = saved;
+    } catch (error) {}
+
+    const container = document.getElementById("mv-collection-items");
+    const count = document.getElementById("mv-collection-count");
+    const empty = document.getElementById("mv-collection-empty");
+
+    if (!container || !count || !empty) return;
+
+    container.innerHTML = "";
+    const ownedRewards = rewards.filter(function (reward) {
+      return unlocked.includes(reward.id);
+    });
+
+    count.textContent = "Rewards collected: " + ownedRewards.length + " / " + rewards.length;
+    empty.style.display = ownedRewards.length ? "none" : "block";
+
+    ownedRewards.forEach(function (reward) {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:18px;border-radius:14px;background:#25254a;text-align:center;";
+
+      const icon = document.createElement("div");
+      icon.textContent = reward.icon;
+      icon.style.fontSize = "42px";
+
+      const title = document.createElement("h3");
+      title.textContent = reward.name;
+
+      const description = document.createElement("p");
+      description.textContent = reward.description;
+
+      const status = document.createElement("p");
+      status.textContent = "✅ Unlocked";
+
+      card.appendChild(icon);
+      card.appendChild(title);
+      card.appendChild(description);
+      card.appendChild(status);
+      container.appendChild(card);
+    });
+  };
+
+  window.mvCollectionRender();
+
+  // Refresh the collection when the Rewards Shop awards an item.
+  window.addEventListener("storage", function (event) {
+    if (event.key === rewardsKey) window.mvCollectionRender();
+  });
+})();
+</script>
+
 </html>
 
 
