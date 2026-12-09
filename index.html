@@ -1265,6 +1265,119 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Daily Challenges -->
+<section id="mv-daily-challenge" style="max-width:800px;margin:25px auto;padding:22px;border-radius:18px;background:#17172f;color:white;font-family:Arial,sans-serif;">
+  <h2>🌙 MoonVerse Daily Challenge</h2>
+  <p id="mv-daily-date"></p>
+
+  <div style="padding:18px;border-radius:14px;background:#25254a;">
+    <h3>🎨 Today's Mission</h3>
+    <p>Create a new world in Customization Studio and save it to your Design Vault.</p>
+    <p><strong>Reward:</strong> 25 Moon Points</p>
+    <p id="mv-daily-status">Ready for your mission?</p>
+    <button type="button" onclick="mvDailyChallengeCheck()" style="padding:12px 18px;border:0;border-radius:10px;background:#ffd166;color:#17172f;font-weight:bold;cursor:pointer;">
+      Check My Challenge
+    </button>
+    <button type="button" onclick="mvLaunchOpen('mv-custom-studio')" style="padding:12px 18px;margin:6px;border:0;border-radius:10px;background:#a8dadc;color:#17172f;font-weight:bold;cursor:pointer;">
+      Create My World
+    </button>
+  </div>
+
+  <p id="mv-daily-points">Moon Points: 0</p>
+</section>
+
+<script>
+(function () {
+  const challengeKey = "moonverse-daily-challenge-v1";
+  const pointsKey = "moonverse-moon-points-v1";
+
+  function localDateKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" +
+      String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value == null ? fallback : value;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function getTodayChallenge() {
+    const today = localDateKey();
+    let challenge = readJSON(challengeKey, null);
+
+    if (!challenge || challenge.date !== today) {
+      const designs = readJSON("moonverse-design-vault-v1", []);
+      challenge = {
+        date: today,
+        startingDesignCount: Array.isArray(designs) ? designs.length : 0,
+        completed: false
+      };
+      localStorage.setItem(challengeKey, JSON.stringify(challenge));
+    }
+    return challenge;
+  }
+
+  function render() {
+    const challenge = getTodayChallenge();
+    const dateEl = document.getElementById("mv-daily-date");
+    const statusEl = document.getElementById("mv-daily-status");
+    const pointsEl = document.getElementById("mv-daily-points");
+
+    if (dateEl) dateEl.textContent = "Challenge date: " + challenge.date;
+
+    if (statusEl) {
+      statusEl.textContent = challenge.completed
+        ? "✅ Challenge completed! You earned today's reward."
+        : "Save a NEW world design in your Design Vault, then check your challenge.";
+    }
+
+    if (pointsEl) {
+      const points = readJSON(pointsKey, 0);
+      pointsEl.textContent = "Moon Points: " +
+        (typeof points === "number" ? points : 0);
+    }
+  }
+
+  window.mvDailyChallengeCheck = function () {
+    const challenge = getTodayChallenge();
+
+    if (challenge.completed) {
+      render();
+      return;
+    }
+
+    const designs = readJSON("moonverse-design-vault-v1", []);
+    const currentCount = Array.isArray(designs) ? designs.length : 0;
+
+    if (currentCount <= challenge.startingDesignCount) {
+      const statusEl = document.getElementById("mv-daily-status");
+      if (statusEl) {
+        statusEl.textContent =
+          "Not yet! Open Customization Studio, create a NEW world, save it in Design Vault, then check again.";
+      }
+      return;
+    }
+
+    challenge.completed = true;
+    localStorage.setItem(challengeKey, JSON.stringify(challenge));
+
+    const currentPoints = readJSON(pointsKey, 0);
+    const points = typeof currentPoints === "number" ? currentPoints : 0;
+    localStorage.setItem(pointsKey, JSON.stringify(points + 25));
+
+    render();
+  };
+
+  render();
+})();
+</script>
+
 </html>
 
 
