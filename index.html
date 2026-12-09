@@ -1647,6 +1647,47 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Activity Reward Connections -->
+<script>
+(function () {
+  if (window.mvActivityRewardsConnected) return;
+  window.mvActivityRewardsConnected = true;
+
+  const originalSave = window.mvVaultSave;
+
+  if (typeof originalSave === "function") {
+    window.mvVaultSave = function () {
+      const before = localStorage.getItem("moonverse-design-vault-v1") || "[]";
+
+      const result = originalSave.apply(this, arguments);
+
+      const after = localStorage.getItem("moonverse-design-vault-v1") || "[]";
+
+      if (before !== after) {
+        try {
+          const oldDesigns = JSON.parse(before);
+          const newDesigns = JSON.parse(after);
+
+          if (
+            Array.isArray(oldDesigns) &&
+            Array.isArray(newDesigns) &&
+            newDesigns.length > oldDesigns.length
+          ) {
+            if (typeof window.mvAwardXP === "function") {
+              window.mvAwardXP("saved-world", 25);
+            }
+          }
+        } catch (error) {
+          console.log("MoonVerse could not verify the saved world.");
+        }
+      }
+
+      return result;
+    };
+  }
+})();
+</script>
+
 </html>
 
 
