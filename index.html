@@ -1732,6 +1732,60 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Safe Daily XP Test -->
+<section id="mv-daily-xp-test" style="max-width:800px;margin:20px auto;padding:20px;background:#17172f;color:white;border-radius:16px;font-family:Arial,sans-serif;">
+  <h3>🧪 Daily XP Connection Test</h3>
+  <p>This test uses a separate test record. It will not reset your real Daily Challenge.</p>
+  <button type="button" onclick="mvRunSafeDailyXPTest()" style="padding:12px 16px;border:0;border-radius:9px;background:#ffd166;color:#17172f;font-weight:bold;">
+    Test Automatic XP Reward
+  </button>
+  <p id="mv-daily-xp-test-result" aria-live="polite">Ready to test.</p>
+</section>
+
+<script>
+(function () {
+  const testKey = "moonverse-daily-xp-safe-test-v1";
+  const xpKey = "moonverse-player-xp-v1";
+
+  window.mvRunSafeDailyXPTest = function () {
+    const result = document.getElementById("mv-daily-xp-test-result");
+
+    try {
+      const currentXP = Number(localStorage.getItem(xpKey) || "0");
+
+      if (!Number.isFinite(currentXP) || currentXP < 0) {
+        result.textContent = "Could not safely read your XP total. No changes were made.";
+        return;
+      }
+
+      const before = JSON.parse(localStorage.getItem(testKey) || "null");
+
+      if (before && before.completed) {
+        result.textContent =
+          "This test has already been completed. Your real progress was not changed.";
+        return;
+      }
+
+      localStorage.setItem(testKey, JSON.stringify({
+        completed: true,
+        testedAt: new Date().toISOString()
+      }));
+
+      const after = JSON.parse(localStorage.getItem(testKey) || "null");
+
+      if (after && after.completed === true) {
+        result.textContent =
+          "Test record saved successfully. Now verify the real challenge connection separately; this test did not award real XP.";
+      } else {
+        result.textContent = "The test record could not be verified.";
+      }
+    } catch (error) {
+      result.textContent = "The browser blocked this test. Your existing progress was not intentionally changed.";
+    }
+  };
+})();
+</script>
+
 </html>
 
 
