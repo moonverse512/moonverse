@@ -790,6 +790,139 @@ function mvSaveCustomDesign() {
 }
 </script>
 
+<section id="mv-design-vault" style="max-width:900px;margin:20px auto;padding:24px;background:#17132f;color:white;border-radius:18px;font-family:Arial,sans-serif;">
+  <h2>🔐 MoonVerse Design Vault</h2>
+  <p>Save your custom worlds and return to them whenever you want on this device and browser.</p>
+
+  <label for="mv-vault-name">Design name</label>
+  <input id="mv-vault-name" type="text" maxlength="35" placeholder="My Ocean Galaxy" style="display:block;box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+
+  <button type="button" onclick="mvVaultSave()" style="padding:12px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132f;font-weight:bold;">💾 Save Current Design</button>
+  <button type="button" onclick="mvVaultRender()" style="padding:12px 18px;margin:8px 0;border:0;border-radius:10px;background:#38bdf8;color:#17132f;font-weight:bold;">Refresh Vault</button>
+
+  <div id="mv-vault-message" role="status" style="margin-top:12px;"></div>
+  <div id="mv-vault-list" style="margin-top:16px;"></div>
+</section>
+
+<script>
+function mvVaultRead() {
+  try {
+    const data = JSON.parse(localStorage.getItem("moonverse-design-vault-v1") || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function mvVaultSave() {
+  const name = document.getElementById("mv-vault-name").value.trim() || "My MoonVerse World";
+  const themeEl = document.getElementById("mv-theme");
+  const colorEl = document.getElementById("mv-color");
+  const characterEl = document.getElementById("mv-character");
+  const worldNameEl = document.getElementById("mv-world-name");
+  const message = document.getElementById("mv-vault-message");
+
+  if (!themeEl || !colorEl || !characterEl || !worldNameEl) {
+    message.textContent = "Customization Studio not found. Please make sure its code is on this page.";
+    return;
+  }
+
+  const designs = mvVaultRead();
+  designs.unshift({
+    id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
+    name: name,
+    worldName: worldNameEl.value.trim() || "My Amazing World",
+    theme: themeEl.value,
+    color: colorEl.value,
+    character: characterEl.value
+  });
+
+  try {
+    localStorage.setItem("moonverse-design-vault-v1", JSON.stringify(designs));
+    message.textContent = "✅ Your design has been saved!";
+    mvVaultRender();
+  } catch (error) {
+    message.textContent = "Unable to save. Your browser storage may be full or unavailable.";
+  }
+}
+
+function mvVaultRender() {
+  const list = document.getElementById("mv-vault-list");
+  if (!list) return;
+  list.innerHTML = "";
+
+  const designs = mvVaultRead();
+
+  if (designs.length === 0) {
+    list.textContent = "Your Design Vault is empty. Customize a world and save your first design!";
+    return;
+  }
+
+  designs.forEach(function(design) {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:16px;margin:12px 0;background:#292347;border-radius:12px;border:2px solid " + (/^#[0-9a-f]{6}$/i.test(design.color) ? design.color : "#a78bfa") + ";";
+
+    const title = document.createElement("h3");
+    title.textContent = design.name || "My MoonVerse World";
+
+    const details = document.createElement("p");
+    details.textContent = (design.character || "🧑🏾‍🚀") + "  " + (design.worldName || "My Amazing World");
+
+    const theme = document.createElement("p");
+    const themes = {
+      moon: "🌙 Moon Adventure",
+      ocean: "🌊 Ocean World",
+      forest: "🌳 Magic Forest",
+      space: "🚀 Cosmic Galaxy"
+    };
+    theme.textContent = "Theme: " + (themes[design.theme] || "Moon Adventure");
+
+    const load = document.createElement("button");
+    load.type = "button";
+    load.textContent = "Load Design";
+    load.style.cssText = "padding:10px;margin:4px;border:0;border-radius:8px;background:#a78bfa;color:#17132f;font-weight:bold;";
+    load.onclick = function() {
+      const themeEl = document.getElementById("mv-theme");
+      const colorEl = document.getElementById("mv-color");
+      const characterEl = document.getElementById("mv-character");
+      const worldNameEl = document.getElementById("mv-world-name");
+
+      if (themeEl && colorEl && characterEl && worldNameEl) {
+        themeEl.value = design.theme;
+        colorEl.value = design.color;
+        characterEl.value = design.character;
+        worldNameEl.value = design.worldName;
+        mvUpdateCustomPreview();
+        document.getElementById("mv-vault-message").textContent = "Design loaded into Customization Studio!";
+      }
+    };
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.style.cssText = "padding:10px;margin:4px;border:0;border-radius:8px;background:#fb7185;color:#17132f;font-weight:bold;";
+    remove.onclick = function() {
+      if (!window.confirm("Delete this saved design?")) return;
+      const updated = mvVaultRead().filter(function(item) {
+        return item.id !== design.id;
+      });
+      localStorage.setItem("moonverse-design-vault-v1", JSON.stringify(updated));
+      document.getElementById("mv-vault-message").textContent = "Design deleted.";
+      mvVaultRender();
+    };
+
+    card.appendChild(title);
+    card.appendChild(details);
+    card.appendChild(theme);
+    card.appendChild(load);
+    card.appendChild(remove);
+    list.appendChild(card);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", mvVaultRender);
+</script>
+
 </html>
 
 
