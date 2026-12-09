@@ -1688,6 +1688,50 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Daily Challenge XP Connection -->
+<script>
+(function () {
+  if (window.mvDailyXPConnected) return;
+  window.mvDailyXPConnected = true;
+
+  const originalCheck = window.mvDailyChallengeCheck;
+
+  if (typeof originalCheck !== "function") {
+    console.warn("MoonVerse Daily Challenge function was not found.");
+    return;
+  }
+
+  window.mvDailyChallengeCheck = function () {
+    const key = "moonverse-daily-challenge-v1";
+
+    let before = null;
+
+    try {
+      before = JSON.parse(localStorage.getItem(key) || "null");
+    } catch (error) {}
+
+    const result = originalCheck.apply(this, arguments);
+
+    let after = null;
+
+    try {
+      after = JSON.parse(localStorage.getItem(key) || "null");
+    } catch (error) {}
+
+    const completedNow =
+      after &&
+      after.completed === true &&
+      (!before || before.date !== after.date || before.completed !== true);
+
+    if (completedNow && typeof window.mvAwardXP === "function") {
+      window.mvAwardXP("daily-challenge-" + after.date, 50);
+    }
+
+    return result;
+  };
+})();
+</script>
+
 </html>
 
 
