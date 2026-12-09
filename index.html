@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoonVerse - Create Your World</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #100d2b;
+      color: white;
+      text-align: center;
+      padding: 24px;
+    }
+    .logo {
+      color: #bca7ff;
+      font-size: 36px;
+      font-weight: bold;
+      margin-top: 40px;
+    }
+    .card {
+      max-width: 500px;
+      margin: 35px auto;
+      padding: 28px;
+      background: #211b47;
+      border-radius: 20px;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    input {
+      border: 1px solid #7465aa;
+      background: #100d2b;
+      color: white;
+    }
+    button {
+      border: none;
+      background: #a994ff;
+      color: #17102f;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message {
+      color: #d5caff;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">🌙 MoonVerse</div>
+  <p>Your imagination. Your world. Your game.</p>
+
+  <div class="card">
+    <h1>Build Your Universe</h1>
+    <p>Describe the game you want to create.</p>
+
+    <input id="idea" placeholder="Example: A moon jumping game">
+
+    <button onclick="createGame()">Create My Game Idea</button>
+
+    <p id="message">Your adventure starts here!</p>
+  </div>
+
+  <script>
+    function createGame() {
+      const idea = document.getElementById("idea").value.trim();
+      const message = document.getElementById("message");
+
+      if (!idea) {
+        message.textContent = "Type your game idea first!";
+        return;
+      }
+
+      message.textContent =
+        "Your MoonVerse game idea: " + idea +
+        ". Your next step is to bring this idea to life!";
+    }
+  </script>
+</body>
+</html>
