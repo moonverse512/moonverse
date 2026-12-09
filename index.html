@@ -444,6 +444,115 @@
 })();
 </script>
 
+<section id="mv-publish" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;font-family:Arial,sans-serif;">
+  <h2 style="text-align:center;">🚀 Publish & Share</h2>
+  <p>Share your game idea with friends and invite them into your MoonVerse journey!</p>
+
+  <button id="mv-share-create" type="button" style="width:100%;padding:14px;background:#a994ff;border:0;border-radius:10px;font-size:16px;font-weight:bold;">
+    🔗 Create Share Link
+  </button>
+
+  <div id="mv-share-result" style="margin-top:16px;overflow-wrap:anywhere;"></div>
+  <p style="font-size:13px;color:#d5caff;">This first version shares your game idea and type. It does not publish a standalone playable game.</p>
+</section>
+
+<script>
+(function () {
+  const create = document.getElementById("mv-share-create");
+  const result = document.getElementById("mv-share-result");
+  const idea = document.getElementById("mv-game-idea");
+  const type = document.getElementById("mv-game-type");
+
+  if (!create || !result) return;
+
+  // Load a shared game idea when someone opens its link.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const sharedIdea = params.get("mv_idea");
+    const sharedType = params.get("mv_type");
+    const validTypes = [
+      "Adventure", "Racing", "Platformer",
+      "Puzzle", "Space Exploration"
+    ];
+
+    if (sharedIdea && idea) {
+      idea.value = sharedIdea;
+      if (type && validTypes.includes(sharedType)) {
+        type.value = sharedType;
+      }
+
+      result.textContent =
+        "A friend shared a game idea with you! Find it in Creator Studio.";
+    }
+  } catch (error) {
+    // Keep the page usable if URL parameters cannot be read.
+  }
+
+  create.addEventListener("click", function () {
+    const description = idea ? idea.value.trim() : "";
+
+    if (!description) {
+      result.textContent =
+        "First, enter a game idea in Creator Studio.";
+      return;
+    }
+
+    const gameType = type ? type.value : "Adventure";
+    const url = new URL(window.location.href);
+
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("mv_idea", description);
+    url.searchParams.set("mv_type", gameType);
+
+    result.replaceChildren();
+
+    const label = document.createElement("p");
+    label.textContent = "Your share link:";
+
+    const link = document.createElement("input");
+    link.type = "url";
+    link.readOnly = true;
+    link.value = url.href;
+    link.setAttribute("aria-label", "Your game idea share link");
+    link.style.cssText =
+      "box-sizing:border-box;width:100%;padding:12px;border-radius:8px;";
+
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "📋 Copy Share Link";
+    copy.style.cssText =
+      "width:100%;padding:12px;margin-top:10px;border:0;border-radius:8px;background:#d5caff;font-weight:bold;";
+
+    copy.addEventListener("click", async function () {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(link.value);
+          copy.textContent = "Copied!";
+        } else {
+          link.focus();
+          link.select();
+          const copied = document.execCommand("copy");
+          copy.textContent = copied
+            ? "Copied!"
+            : "Select the link above and copy it.";
+        }
+      } catch (error) {
+        link.focus();
+        link.select();
+        copy.textContent = "Select the link above and copy it.";
+      }
+    });
+
+    const note = document.createElement("p");
+    note.textContent =
+      "Anyone with this link can see the shared idea in your Creator Studio.";
+
+    result.append(label, link, copy, note);
+  });
+})();
+</script>
+
 </html>
 
 
