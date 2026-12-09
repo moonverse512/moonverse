@@ -704,6 +704,92 @@ function mvStartBuilderGame() {
 }
 </script>
 
+<section id="mv-custom-studio" style="max-width:900px;margin:20px auto;padding:24px;background:#17132f;color:white;border-radius:18px;font-family:Arial,sans-serif;">
+  <h2>🎨 MoonVerse Customization Studio</h2>
+  <p>Make your game feel like yours!</p>
+
+  <label for="mv-theme">Choose a world</label>
+  <select id="mv-theme" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="moon">🌙 Moon Adventure</option>
+    <option value="ocean">🌊 Ocean World</option>
+    <option value="forest">🌳 Magic Forest</option>
+    <option value="space">🚀 Cosmic Galaxy</option>
+  </select>
+
+  <label for="mv-color">Choose your game color</label>
+  <select id="mv-color" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="#a78bfa">Purple</option>
+    <option value="#38bdf8">Sky Blue</option>
+    <option value="#34d399">Mint Green</option>
+    <option value="#fb7185">Pink</option>
+    <option value="#fbbf24">Golden Yellow</option>
+  </select>
+
+  <label for="mv-character">Choose your character</label>
+  <select id="mv-character" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="🧑🏾‍🚀">Brown-Skinned Astronaut</option>
+    <option value="🤖">Robot</option>
+    <option value="👾">Space Alien</option>
+    <option value="🐱">Space Cat</option>
+    <option value="🦸🏾">Superhero</option>
+  </select>
+
+  <label for="mv-world-name">Name your world</label>
+  <input id="mv-world-name" type="text" maxlength="35" placeholder="My Amazing World" style="display:block;box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+
+  <button type="button" onclick="mvUpdateCustomPreview()" style="padding:12px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132f;font-weight:bold;">Update My Design</button>
+
+  <div id="mv-custom-preview" style="margin-top:20px;padding:24px;border-radius:14px;background:#292347;text-align:center;">
+    <div style="font-size:64px;">🧑🏾‍🚀</div>
+    <h3>My Amazing World</h3>
+    <p>Choose your options, then update your design!</p>
+  </div>
+</section>
+
+<script>
+function mvUpdateCustomPreview() {
+  const theme = document.getElementById("mv-theme").value;
+  const color = document.getElementById("mv-color").value;
+  const character = document.getElementById("mv-character").value;
+  const name = document.getElementById("mv-world-name").value.trim() || "My Amazing World";
+  const preview = document.getElementById("mv-custom-preview");
+
+  const worlds = {
+    moon: "🌙 Moon Adventure",
+    ocean: "🌊 Ocean World",
+    forest: "🌳 Magic Forest",
+    space: "🚀 Cosmic Galaxy"
+  };
+
+  preview.style.border = "3px solid " + color;
+  preview.style.background = color + "22";
+  preview.innerHTML = "";
+
+  const avatar = document.createElement("div");
+  avatar.textContent = character;
+  avatar.style.fontSize = "76px";
+
+  const title = document.createElement("h3");
+  title.textContent = name;
+  title.style.color = color;
+
+  const world = document.createElement("p");
+  world.textContent = "World: " + worlds[theme];
+
+  const note = document.createElement("p");
+  note.textContent = "Your character is ready for an adventure!";
+
+  preview.appendChild(avatar);
+  preview.appendChild(title);
+  preview.appendChild(world);
+  preview.appendChild(note);
+}
+
+function mvSaveCustomDesign() {
+  mvUpdateCustomPreview();
+}
+</script>
+
 </html>
 
 
