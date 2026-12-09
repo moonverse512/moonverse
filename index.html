@@ -190,6 +190,80 @@
 })();
 </script>
 </body>
+
+<section id="mv-play-studio" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;text-align:center;font-family:Arial,sans-serif;">
+  <h2>🎮 Play My Game</h2>
+  <p>Turn your idea into your first playable prototype!</p>
+  <button id="mv-launch-game" type="button" style="width:100%;padding:14px;background:#a994ff;border:0;border-radius:10px;font-size:16px;font-weight:bold;">
+    Launch My Prototype 🚀
+  </button>
+  <div id="mv-game-area" style="margin-top:20px;"></div>
+</section>
+
+<script>
+(function () {
+  const launch = document.getElementById("mv-launch-game");
+  const area = document.getElementById("mv-game-area");
+  const idea = document.getElementById("mv-game-idea");
+  const type = document.getElementById("mv-game-type");
+
+  if (!launch || !area) return;
+
+  launch.addEventListener("click", function () {
+    const description = idea && idea.value.trim()
+      ? idea.value.trim()
+      : "Catch the stars in space";
+
+    const gameType = type ? type.value : "Adventure";
+    let score = 0;
+
+    area.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = description.slice(0, 70);
+
+    const instructions = document.createElement("p");
+    instructions.textContent = gameType === "Racing"
+      ? "Tap the rocket to race forward!"
+      : gameType === "Puzzle"
+      ? "Tap the star to solve your first challenge!"
+      : "Tap the star to collect points!";
+
+    const scoreLabel = document.createElement("p");
+    scoreLabel.textContent = "Score: 0";
+
+    const target = document.createElement("button");
+    target.type = "button";
+    target.textContent = "⭐";
+    target.setAttribute("aria-label", "Collect a star");
+    target.style.cssText =
+      "font-size:48px;padding:18px;border:0;border-radius:16px;background:#a994ff;touch-action:manipulation;";
+
+    target.addEventListener("click", function () {
+      score += 1;
+      scoreLabel.textContent = "Score: " + score;
+      target.textContent = score % 5 === 0 ? "🌟" : "⭐";
+      instructions.textContent = "Great job! Keep playing!";
+    });
+
+    const restart = document.createElement("button");
+    restart.type = "button";
+    restart.textContent = "Restart Game";
+    restart.style.cssText =
+      "display:block;width:100%;padding:12px;margin-top:14px;border:0;border-radius:8px;";
+
+    restart.addEventListener("click", function () {
+      score = 0;
+      scoreLabel.textContent = "Score: 0";
+      target.textContent = "⭐";
+      instructions.textContent = "Tap the star to collect points!";
+    });
+
+    area.append(title, instructions, scoreLabel, target, restart);
+  });
+})();
+</script>
+  
 </html>
 
 </html>
