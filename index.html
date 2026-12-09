@@ -1829,6 +1829,43 @@ window.mvCheckDailyXPConnection = function () {
 };
 </script>
 
+<!-- MoonVerse Daily XP Safe Simulation -->
+<section id="mv-xp-simulation" style="max-width:800px;margin:20px auto;padding:20px;background:#17172f;color:white;border-radius:16px;font-family:Arial,sans-serif;">
+  <h3>🧪 Daily XP Reward Simulation</h3>
+  <p>This uses a separate test activity and does not modify your real challenge record.</p>
+  <button type="button" onclick="mvSimulateDailyXP()" style="padding:12px 16px;border:0;border-radius:9px;background:#ffd166;color:#17172f;font-weight:bold;">
+    Run XP Simulation
+  </button>
+  <p id="mv-xp-simulation-result" aria-live="polite">Ready.</p>
+</section>
+
+<script>
+window.mvSimulateDailyXP = function () {
+  const result = document.getElementById("mv-xp-simulation-result");
+  const testActivity = "daily-challenge-test-" + 
+    (localStorage.getItem("moonverse-daily-xp-test-run-v1") || "1");
+
+  if (typeof window.mvAwardXP !== "function") {
+    result.textContent = "XP function is unavailable.";
+    return;
+  }
+
+  const before = Number(localStorage.getItem("moonverse-player-xp-v1") || "0");
+
+  window.mvAwardXP(testActivity, 50);
+
+  const after = Number(localStorage.getItem("moonverse-player-xp-v1") || "0");
+
+  if (after === before + 50) {
+    result.textContent =
+      "Simulation passed: the XP system awarded 50 XP. This was a test reward, not proof that the real Daily Challenge connection fired.";
+  } else {
+    result.textContent =
+      "No new XP was awarded. The test activity may already have been claimed.";
+  }
+};
+</script>
+
 </html>
 
 
