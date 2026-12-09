@@ -1378,6 +1378,112 @@ mvAchievementRender();
 })();
 </script>
 
+<!-- MoonVerse Rewards Shop -->
+<section id="mv-rewards-shop" style="max-width:800px;margin:25px auto;padding:22px;border-radius:18px;background:#17172f;color:white;font-family:Arial,sans-serif;">
+  <h2>🌟 MoonVerse Rewards Shop</h2>
+  <p>Spend your Moon Points to unlock fun virtual rewards!</p>
+  <h3 id="mv-shop-points">🌙 Moon Points: 0</h3>
+  <div id="mv-shop-items" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;"></div>
+  <p id="mv-shop-status" aria-live="polite">Choose a reward to get started!</p>
+</section>
+
+<script>
+(function () {
+  const pointsKey = "moonverse-moon-points-v1";
+  const rewardsKey = "moonverse-unlocked-rewards-v1";
+
+  const rewards = [
+    {id:"star-hat", name:"Star Hat", icon:"🌟", cost:25, description:"A shiny hat for your character."},
+    {id:"moon-pet", name:"Moon Pet", icon:"🐰", cost:50, description:"A cute companion for your adventures."},
+    {id:"rainbow-world", name:"Rainbow World", icon:"🌈", cost:100, description:"A colorful world-building reward."}
+  ];
+
+  function readNumber() {
+    try {
+      const n = JSON.parse(localStorage.getItem(pointsKey) || "0");
+      return typeof n === "number" && n >= 0 ? n : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function readUnlocked() {
+    try {
+      const items = JSON.parse(localStorage.getItem(rewardsKey) || "[]");
+      return Array.isArray(items) ? items : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function render() {
+    const points = readNumber();
+    const unlocked = readUnlocked();
+    document.getElementById("mv-shop-points").textContent =
+      "🌙 Moon Points: " + points;
+
+    const container = document.getElementById("mv-shop-items");
+    container.innerHTML = "";
+
+    rewards.forEach(function (reward) {
+      const owned = unlocked.includes(reward.id);
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:16px;border-radius:14px;background:#25254a;text-align:center;";
+
+      const title = document.createElement("h3");
+      title.textContent = reward.icon + " " + reward.name;
+
+      const description = document.createElement("p");
+      description.textContent = reward.description;
+
+      const cost = document.createElement("p");
+      cost.textContent = owned ? "✅ Unlocked!" : "Cost: " + reward.cost + " Moon Points";
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = owned ? "Owned" : "Unlock Reward";
+      button.disabled = owned || points < reward.cost;
+      button.style.cssText =
+        "padding:10px;border:0;border-radius:9px;background:#ffd166;color:#17172f;font-weight:bold;cursor:pointer;";
+
+      button.addEventListener("click", function () {
+        const currentPoints = readNumber();
+        const currentUnlocked = readUnlocked();
+
+        if (currentUnlocked.includes(reward.id)) {
+          document.getElementById("mv-shop-status").textContent =
+            "You already own this reward!";
+          return;
+        }
+
+        if (currentPoints < reward.cost) {
+          document.getElementById("mv-shop-status").textContent =
+            "Keep completing challenges to earn more Moon Points!";
+          return;
+        }
+
+        localStorage.setItem(pointsKey, JSON.stringify(currentPoints - reward.cost));
+        currentUnlocked.push(reward.id);
+        localStorage.setItem(rewardsKey, JSON.stringify(currentUnlocked));
+
+        document.getElementById("mv-shop-status").textContent =
+          "🎉 You unlocked " + reward.name + "!";
+        render();
+      });
+
+      card.appendChild(title);
+      card.appendChild(description);
+      card.appendChild(cost);
+      card.appendChild(button);
+      container.appendChild(card);
+    });
+  }
+
+  render();
+})();
+</script>
+
 </html>
 
 
