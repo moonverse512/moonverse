@@ -553,6 +553,70 @@
 })();
 </script>
 
+<section id="mv-game-gallery" style="padding:24px;margin:20px auto;max-width:900px;background:#17132f;color:white;border-radius:18px;font-family:Arial,sans-serif;">
+  <h2>🌙 MoonVerse Game Gallery</h2>
+  <p>Explore your saved game ideas and launch their prototypes.</p>
+  <button onclick="mvGalleryLoad()" style="padding:12px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132f;font-weight:bold;">Refresh Gallery</button>
+  <div id="mv-gallery-list" style="margin-top:18px;"></div>
+</section>
+
+<script>
+function mvGalleryLoad() {
+  const list = document.getElementById("mv-gallery-list");
+  if (!list) return;
+
+  let games = [];
+  try {
+    games = JSON.parse(
+      localStorage.getItem("moonverse-saved-games-v1") || "[]"
+    );
+  } catch (error) {
+    list.textContent = "Unable to load saved games.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!Array.isArray(games) || games.length === 0) {
+    list.textContent = "No saved games yet. Visit My Games to save your first idea!";
+    return;
+  }
+
+  games.forEach(function(game, index) {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:16px;margin:12px 0;background:#292347;border-radius:12px;";
+
+    const title = document.createElement("h3");
+    title.textContent = game.title || game.idea || ("MoonVerse Game " + (index + 1));
+
+    const type = document.createElement("p");
+    type.textContent = "Game type: " + (game.type || "Adventure");
+
+    const description = document.createElement("p");
+    description.textContent = game.idea || game.description || game.title || "Your game idea";
+
+    const play = document.createElement("button");
+    play.textContent = "Open Game Idea";
+    play.style.cssText = "padding:10px 14px;border:0;border-radius:8px;background:#f0abfc;color:#17132f;font-weight:bold;";
+
+    play.onclick = function() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mv_idea", game.idea || game.description || game.title || "");
+      url.searchParams.set("mv_type", game.type || "Adventure");
+      window.location.href = url.href;
+    };
+
+    card.appendChild(title);
+    card.appendChild(type);
+    card.appendChild(description);
+    card.appendChild(play);
+    list.appendChild(card);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", mvGalleryLoad);
+</script>
+
 </html>
 
 
