@@ -389,6 +389,61 @@
   
 </html>
 
+<section id="mv-dashboard" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;font-family:Arial,sans-serif;text-align:center;">
+  <h2>🌙 MoonVerse Dashboard</h2>
+  <p>Welcome, Creator! Your universe starts here.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;">
+    <div style="background:#100d2b;padding:18px;border-radius:12px;">
+      <div style="font-size:28px;">🎮</div>
+      <strong id="mv-dashboard-count">0</strong>
+      <p style="margin-bottom:0;">Saved Ideas</p>
+    </div>
+    <div style="background:#100d2b;padding:18px;border-radius:12px;">
+      <div style="font-size:28px;">✨</div>
+      <strong>Unlimited</strong>
+      <p style="margin-bottom:0;">Imagination</p>
+    </div>
+  </div>
+
+  <button type="button" onclick="document.getElementById('creator-studio').scrollIntoView({behavior:'smooth'})" style="width:100%;padding:14px;margin:6px 0;background:#a994ff;border:0;border-radius:10px;font-weight:bold;">
+    ➕ Create a Game
+  </button>
+
+  <button type="button" onclick="document.getElementById('mv-my-games').scrollIntoView({behavior:'smooth'})" style="width:100%;padding:14px;margin:6px 0;background:#d5caff;border:0;border-radius:10px;font-weight:bold;">
+    📂 View My Games
+  </button>
+
+  <button type="button" onclick="document.getElementById('moon-catch').scrollIntoView({behavior:'smooth'})" style="width:100%;padding:14px;margin:6px 0;background:#d5caff;border:0;border-radius:10px;font-weight:bold;">
+    ⭐ Play Moon Catch
+  </button>
+
+  <p id="mv-dashboard-message" aria-live="polite" style="font-size:13px;color:#d5caff;"></p>
+</section>
+
+<script>
+(function () {
+  const count = document.getElementById("mv-dashboard-count");
+  const message = document.getElementById("mv-dashboard-message");
+
+  if (!count) return;
+
+  try {
+    const games = JSON.parse(
+      localStorage.getItem("moonverse-saved-games-v1") || "[]"
+    );
+
+    count.textContent = Array.isArray(games) ? games.length : 0;
+  } catch (error) {
+    count.textContent = "—";
+    if (message) {
+      message.textContent =
+        "Saved idea count is unavailable in this browser.";
+    }
+  }
+})();
+</script>
+
 </html>
 
 
