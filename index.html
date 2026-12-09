@@ -120,6 +120,78 @@
 })();
 </script>
 </body>
+  
+<section id="creator-studio" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;text-align:center;font-family:Arial,sans-serif;">
+  <h2>🚀 MoonVerse Creator Studio</h2>
+  <p>Dream it. Describe it. Start building it.</p>
+
+  <label for="mv-game-type">Choose your game type</label>
+  <select id="mv-game-type" style="display:block;box-sizing:border-box;width:100%;padding:12px;margin:12px 0;border-radius:8px;">
+    <option>Adventure</option>
+    <option>Racing</option>
+    <option>Platformer</option>
+    <option>Puzzle</option>
+    <option>Space Exploration</option>
+  </select>
+
+  <label for="mv-game-idea">Describe your game</label>
+  <textarea id="mv-game-idea" placeholder="Example: Players race rocket cars across the Moon." style="box-sizing:border-box;width:100%;min-height:100px;padding:12px;margin:12px 0;border-radius:8px;font:16px Arial;"></textarea>
+
+  <button id="mv-generate" type="button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#a994ff;font-weight:bold;font-size:16px;">Generate My Game Plan ✨</button>
+
+  <div id="mv-result" aria-live="polite" style="margin-top:20px;text-align:left;overflow-wrap:anywhere;"></div>
+</section>
+
+<script>
+(function () {
+  const type = document.getElementById("mv-game-type");
+  const idea = document.getElementById("mv-game-idea");
+  const button = document.getElementById("mv-generate");
+  const result = document.getElementById("mv-result");
+
+  if (!type || !idea || !button || !result) return;
+
+  button.addEventListener("click", function () {
+    const description = idea.value.trim();
+
+    if (!description) {
+      result.textContent = "Please describe your game idea first!";
+      return;
+    }
+
+    const title = description.split(/[.!?]/)[0].slice(0, 70);
+    const objectives = {
+      Adventure: "Explore a world, discover secrets, and complete missions.",
+      Racing: "Race against the clock, avoid obstacles, and reach the finish.",
+      Platformer: "Jump between platforms, collect items, and reach the goal.",
+      Puzzle: "Solve challenges, unlock clues, and advance through levels.",
+      "Space Exploration": "Explore planets, collect resources, and discover new worlds."
+    };
+
+    result.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "🌙 " + title;
+
+    const kind = document.createElement("p");
+    kind.textContent = "Game type: " + type.value;
+
+    const concept = document.createElement("p");
+    concept.textContent = "Your idea: " + description;
+
+    const objective = document.createElement("p");
+    objective.textContent = "Gameplay objective: " + objectives[type.value];
+
+    const note = document.createElement("p");
+    note.textContent = "Next mission: turn this plan into a playable game!";
+
+    result.append(heading, kind, concept, objective, note);
+  });
+})();
+</script>
+</body>
 </html>
 
 </html>
+
+
