@@ -263,6 +263,129 @@
   });
 })();
 </script>
+<section id="mv-my-games" style="max-width:500px;margin:30px auto;padding:24px;background:#211b47;color:white;border-radius:20px;font-family:Arial,sans-serif;">
+  <h2 style="text-align:center;">📂 My Games</h2>
+  <p>Save your ideas and return to them whenever you're ready.</p>
+
+  <button id="mv-save-game" type="button" style="width:100%;padding:14px;background:#a994ff;border:0;border-radius:10px;font-weight:bold;font-size:16px;">
+    💾 Save Current Game Idea
+  </button>
+
+  <p id="mv-save-message" aria-live="polite"></p>
+  <div id="mv-saved-list"></div>
+</section>
+
+<script>
+(function () {
+  const saveButton = document.getElementById("mv-save-game");
+  const message = document.getElementById("mv-save-message");
+  const list = document.getElementById("mv-saved-list");
+  const idea = document.getElementById("mv-game-idea");
+  const type = document.getElementById("mv-game-type");
+  const storageKey = "moonverse-saved-games-v1";
+
+  if (!saveButton || !message || !list) return;
+
+  function getGames() {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey) || "[]");
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function storeGames(games) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(games));
+      return true;
+    } catch (error) {
+      message.textContent = "Couldn't save. Check your browser storage settings.";
+      return false;
+    }
+  }
+
+  function renderGames() {
+    list.replaceChildren();
+    const games = getGames();
+
+    if (games.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No saved games yet. Create an idea and tap Save!";
+      list.appendChild(empty);
+      return;
+    }
+
+    games.forEach(function (game) {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "margin-top:14px;padding:14px;background:#100d2b;border-radius:12px;overflow-wrap:anywhere;";
+
+      const title = document.createElement("h3");
+      title.textContent = game.idea.slice(0, 70);
+
+      const kind = document.createElement("p");
+      kind.textContent = "Type: " + game.type;
+
+      const load = document.createElement("button");
+      load.type = "button";
+      load.textContent = "Load Idea";
+      load.style.cssText =
+        "padding:10px;margin:4px;border:0;border-radius:8px;";
+      load.addEventListener("click", function () {
+        if (idea) idea.value = game.idea;
+        if (type) type.value = game.type;
+        message.textContent = "Loaded your idea into Creator Studio!";
+        if (idea) idea.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.style.cssText =
+        "padding:10px;margin:4px;border:0;border-radius:8px;";
+      remove.addEventListener("click", function () {
+        const updated = getGames().filter(function (item) {
+          return item.id !== game.id;
+        });
+        if (storeGames(updated)) {
+          message.textContent = "Saved idea deleted.";
+          renderGames();
+        }
+      });
+
+      card.append(title, kind, load, remove);
+      list.appendChild(card);
+    });
+  }
+
+  saveButton.addEventListener("click", function () {
+    const description = idea ? idea.value.trim() : "";
+
+    if (!description) {
+      message.textContent = "Enter a game idea in Creator Studio first.";
+      if (idea) idea.focus();
+      return;
+    }
+
+    const games = getGames();
+    const gameType = type ? type.value : "Adventure";
+
+    games.unshift({
+      id: Date.now().toString() + Math.random().toString(36).slice(2),
+      idea: description,
+      type: gameType
+    });
+
+    if (storeGames(games)) {
+      message.textContent = "Your game idea has been saved!";
+      renderGames();
+    }
+  });
+
+  renderGames();
+})();
+</script>
+
   
 </html>
 
