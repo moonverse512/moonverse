@@ -1866,6 +1866,36 @@ window.mvSimulateDailyXP = function () {
 };
 </script>
 
+<!-- MoonVerse Daily XP Status -->
+<section style="max-width:800px;margin:20px auto;padding:20px;background:#17172f;color:white;border-radius:16px;font-family:Arial,sans-serif;">
+  <h3>🌙 Daily XP Connection Status</h3>
+  <button type="button" onclick="mvShowDailyXPStatus()" style="padding:12px 16px;border:0;border-radius:9px;background:#a8dadc;color:#17172f;font-weight:bold;">
+    Check Status
+  </button>
+  <pre id="mv-daily-xp-status" style="white-space:pre-wrap;"></pre>
+</section>
+
+<script>
+window.mvShowDailyXPStatus = function () {
+  let challenge = null;
+
+  try {
+    challenge = JSON.parse(
+      localStorage.getItem("moonverse-daily-challenge-v1") || "null"
+    );
+  } catch (error) {}
+
+  const xp = Number(localStorage.getItem("moonverse-player-xp-v1") || "0");
+
+  document.getElementById("mv-daily-xp-status").textContent =
+    "XP function: " + (typeof window.mvAwardXP === "function" ? "Available" : "Missing") + "\n" +
+    "Challenge function: " + (typeof window.mvDailyChallengeCheck === "function" ? "Available" : "Missing") + "\n" +
+    "XP connection: " + (window.mvDailyXPConnected ? "Installed" : "Missing") + "\n" +
+    "Today's challenge: " + (challenge && challenge.completed ? "Completed" : "Not completed") + "\n" +
+    "Current XP: " + xp;
+};
+</script>
+
 </html>
 
 
