@@ -923,6 +923,49 @@ function mvVaultRender() {
 document.addEventListener("DOMContentLoaded", mvVaultRender);
 </script>
 
+<section id="mv-launchpad" style="max-width:1000px;margin:24px auto;padding:24px;background:#17132f;color:white;border-radius:20px;font-family:Arial,sans-serif;">
+  <h2>🚀 MoonVerse Game Launchpad</h2>
+  <p>Your universe. Your games. Your imagination.</p>
+
+  <div id="mv-launchpad-welcome" style="padding:14px;background:#292347;border-radius:12px;margin:16px 0;">
+    Welcome, Creator! Choose where you want to go.
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+    <button onclick="mvLaunchOpen('mv-game-builder')" style="padding:18px;border:0;border-radius:12px;background:#a78bfa;color:#17132f;font-weight:bold;font-size:16px;">🎮 Game Builder</button>
+
+    <button onclick="mvLaunchOpen('mv-custom-studio')" style="padding:18px;border:0;border-radius:12px;background:#38bdf8;color:#17132f;font-weight:bold;font-size:16px;">🎨 Customization Studio</button>
+
+    <button onclick="mvLaunchOpen('mv-design-vault')" style="padding:18px;border:0;border-radius:12px;background:#34d399;color:#17132f;font-weight:bold;font-size:16px;">🔐 Design Vault</button>
+
+    <button onclick="mvLaunchOpen('mv-game-gallery')" style="padding:18px;border:0;border-radius:12px;background:#fbbf24;color:#17132f;font-weight:bold;font-size:16px;">🌟 Game Gallery</button>
+
+    <button onclick="mvLaunchOpen('mv-creator-dashboard')" style="padding:18px;border:0;border-radius:12px;background:#fb7185;color:#17132f;font-weight:bold;font-size:16px;">📊 Creator Dashboard</button>
+
+    <button onclick="mvLaunchOpen('mv-moon-catch')" style="padding:18px;border:0;border-radius:12px;background:#f0abfc;color:#17132f;font-weight:bold;font-size:16px;">🌙 Moon Catch</button>
+  </div>
+
+  <p style="margin-top:18px;font-size:13px;opacity:.8;">Tip: Choose a tool to jump directly to that section.</p>
+</section>
+
+<script>
+function mvLaunchOpen(sectionId) {
+  const target = document.getElementById(sectionId);
+
+  if (!target) {
+    alert("That section could not be found on this page yet. You can still scroll down to use your other MoonVerse tools.");
+    return;
+  }
+
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  target.style.outline = "3px solid #a78bfa";
+  setTimeout(function() {
+    target.style.outline = "";
+  }, 1800);
+}
+</script>
+
 </html>
 
 
