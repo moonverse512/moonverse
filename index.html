@@ -617,6 +617,93 @@ function mvGalleryLoad() {
 document.addEventListener("DOMContentLoaded", mvGalleryLoad);
 </script>
 
+<section id="mv-game-builder" style="max-width:900px;margin:20px auto;padding:24px;background:#17132f;color:white;border-radius:18px;font-family:Arial,sans-serif;">
+  <h2>🛠️ MoonVerse Game Builder</h2>
+  <p>Customize your own mini-game and start playing!</p>
+
+  <label for="mv-player-name">Player name</label>
+  <input id="mv-player-name" type="text" maxlength="24" placeholder="Enter player name" style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0 16px;border-radius:8px;">
+
+  <label for="mv-difficulty">Choose difficulty</label>
+  <select id="mv-difficulty" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="easy">Easy — 5 stars to win</option>
+    <option value="medium">Medium — 10 stars to win</option>
+    <option value="hard">Hard — 15 stars to win</option>
+  </select>
+
+  <label for="mv-objective">Game objective</label>
+  <select id="mv-objective" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="collect">Collect stars</option>
+    <option value="explore">Explore the Moon</option>
+    <option value="practice">Practice your skills</option>
+  </select>
+
+  <button type="button" onclick="mvStartBuilderGame()" style="padding:12px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132f;font-weight:bold;">Create & Play</button>
+
+  <div id="mv-builder-play-area" style="margin-top:20px;padding:16px;background:#292347;border-radius:12px;">
+    <p>Your custom game will appear here.</p>
+  </div>
+</section>
+
+<script>
+function mvStartBuilderGame() {
+  const area = document.getElementById("mv-builder-play-area");
+  const nameInput = document.getElementById("mv-player-name");
+  const difficulty = document.getElementById("mv-difficulty").value;
+  const objective = document.getElementById("mv-objective").value;
+
+  const player = nameInput.value.trim() || "Player";
+  const targets = { easy: 5, medium: 10, hard: 15 };
+  const goal = targets[difficulty] || 5;
+  let score = 0;
+
+  const messages = {
+    collect: "Collect stars to complete your mission!",
+    explore: "Explore the Moon by collecting cosmic stars!",
+    practice: "Practice your skills and reach your target!"
+  };
+
+  area.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "🚀 " + player + "'s Moon Game";
+  area.appendChild(heading);
+
+  const objectiveText = document.createElement("p");
+  objectiveText.textContent = messages[objective];
+  area.appendChild(objectiveText);
+
+  const scoreText = document.createElement("p");
+  scoreText.textContent = "Stars: 0 / " + goal;
+  area.appendChild(scoreText);
+
+  const star = document.createElement("button");
+  star.type = "button";
+  star.textContent = "⭐ Tap to Collect a Star!";
+  star.style.cssText = "padding:18px;width:100%;border:0;border-radius:12px;background:#f0abfc;color:#17132f;font-size:18px;font-weight:bold;";
+  area.appendChild(star);
+
+  const status = document.createElement("p");
+  status.textContent = "Ready, " + player + "? Let's play!";
+  area.appendChild(status);
+
+  star.onclick = function() {
+    if (score >= goal) return;
+
+    score++;
+    scoreText.textContent = "Stars: " + score + " / " + goal;
+
+    if (score >= goal) {
+      status.textContent = "🎉 Congratulations, " + player + "! Mission complete!";
+      star.textContent = "🏆 You Won!";
+      star.disabled = true;
+    } else {
+      status.textContent = "Great job, " + player + "! Keep going!";
+    }
+  };
+}
+</script>
+
 </html>
 
 
