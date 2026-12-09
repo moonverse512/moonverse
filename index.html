@@ -966,6 +966,115 @@ function mvLaunchOpen(sectionId) {
 }
 </script>
 
+<section id="mv-player-profiles" style="max-width:900px;margin:24px auto;padding:24px;background:#17132f;color:white;border-radius:20px;font-family:Arial,sans-serif;">
+  <h2>👤 MoonVerse Player Profiles</h2>
+  <p>Create your own identity in the MoonVerse universe!</p>
+
+  <label for="mv-profile-name">Display name</label>
+  <input id="mv-profile-name" type="text" maxlength="30" placeholder="Enter your creator name" style="display:block;box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+
+  <label for="mv-profile-avatar">Choose your avatar</label>
+  <select id="mv-profile-avatar" style="display:block;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;">
+    <option value="🧑🏾‍🚀">🧑🏾‍🚀 Astronaut</option>
+    <option value="🦸🏾">🦸🏾 Superhero</option>
+    <option value="🤖">🤖 Robot</option>
+    <option value="👾">👾 Alien</option>
+    <option value="🐱">🐱 Space Cat</option>
+    <option value="🧙🏾">🧙🏾 Space Wizard</option>
+    <option value="🌟">🌟 Star Creator</option>
+  </select>
+
+  <label for="mv-profile-bio">About me</label>
+  <textarea id="mv-profile-bio" maxlength="160" rows="3" placeholder="Tell the MoonVerse community about yourself..." style="display:block;box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border-radius:8px;"></textarea>
+
+  <button type="button" onclick="mvProfileSave()" style="padding:12px 18px;border:0;border-radius:10px;background:#a78bfa;color:#17132f;font-weight:bold;">💾 Save My Profile</button>
+
+  <div id="mv-profile-message" role="status" style="margin-top:12px;"></div>
+
+  <div id="mv-profile-card" style="margin-top:20px;padding:20px;background:#292347;border-radius:14px;text-align:center;">
+    <div style="font-size:64px;">🧑🏾‍🚀</div>
+    <h3>MoonVerse Creator</h3>
+    <p>Your profile preview will appear here.</p>
+  </div>
+</section>
+
+<script>
+function mvProfileRead() {
+  try {
+    return JSON.parse(localStorage.getItem("moonverse-player-profile-v1") || "null");
+  } catch (error) {
+    return null;
+  }
+}
+
+function mvProfileRender(profile) {
+  const card = document.getElementById("mv-profile-card");
+  if (!card || !profile) return;
+
+  card.innerHTML = "";
+
+  const avatar = document.createElement("div");
+  avatar.textContent = profile.avatar || "🧑🏾‍🚀";
+  avatar.style.fontSize = "64px";
+
+  const name = document.createElement("h3");
+  name.textContent = profile.name || "MoonVerse Creator";
+  name.style.color = "#c4b5fd";
+
+  const bio = document.createElement("p");
+  bio.textContent = profile.bio || "Ready to create amazing games!";
+  bio.style.whiteSpace = "pre-wrap";
+
+  const label = document.createElement("p");
+  label.textContent = "🌙 MoonVerse Creator";
+
+  card.appendChild(avatar);
+  card.appendChild(name);
+  card.appendChild(bio);
+  card.appendChild(label);
+
+  const welcome = document.getElementById("mv-launchpad-welcome");
+  if (welcome) {
+    welcome.textContent = "Welcome, " + (profile.name || "Creator") + "! Choose where you want to go.";
+  }
+}
+
+function mvProfileSave() {
+  const name = document.getElementById("mv-profile-name").value.trim();
+  const avatar = document.getElementById("mv-profile-avatar").value;
+  const bio = document.getElementById("mv-profile-bio").value.trim();
+  const message = document.getElementById("mv-profile-message");
+
+  if (!name) {
+    message.textContent = "Please enter a display name first.";
+    return;
+  }
+
+  const profile = { name: name, avatar: avatar, bio: bio };
+
+  try {
+    localStorage.setItem("moonverse-player-profile-v1", JSON.stringify(profile));
+    mvProfileRender(profile);
+    message.textContent = "✅ Your MoonVerse profile has been saved!";
+  } catch (error) {
+    message.textContent = "Unable to save your profile in this browser.";
+  }
+}
+
+function mvProfileLoad() {
+  const profile = mvProfileRead();
+  if (!profile) return;
+
+  document.getElementById("mv-profile-name").value = profile.name || "";
+  document.getElementById("mv-profile-avatar").value = profile.avatar || "🧑🏾‍🚀";
+  document.getElementById("mv-profile-bio").value = profile.bio || "";
+  mvProfileRender(profile);
+}
+
+document.addEventListener("DOMContentLoaded", mvProfileLoad);
+mvProfileLoad();
+</script>
+
 </html>
 
 
